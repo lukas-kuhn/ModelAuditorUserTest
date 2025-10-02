@@ -1,0 +1,5 @@
+git+https://github.com/lukas-kuhn/ModelAuditorCore.git
+ipykernel
+torch
+torchvision
+pandas
