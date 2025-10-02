@@ -3,13 +3,26 @@ from medmnist import PathMNIST, ChestMNIST, DermaMNIST, OCTMNIST, PneumoniaMNIST
             
 from torchvision import transforms
 from torchvision.models import resnet18
+from torchvision.transforms import v2
 import torch
 
-dataset_name = "DermaMNIST"  
+dataset_name = "DermaMNIST"
 
-transform = transforms.Compose([
-                transforms.ToTensor(),
-                transforms.Normalize(mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225])
+# Training transforms with rotational invariance
+train_transform = v2.Compose([
+                v2.ToImage(),
+                v2.ToDtype(torch.float32, scale=True),
+                v2.RandomRotation(degrees=30),
+                v2.RandomAffine(degrees=15, translate=(0.1, 0.1)),
+                v2.RandomHorizontalFlip(p=0.5),
+                v2.Normalize(mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225])
+            ])
+
+# Validation/test transforms without augmentation
+val_transform = v2.Compose([
+                v2.ToImage(),
+                v2.ToDtype(torch.float32, scale=True),
+                v2.Normalize(mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225])
             ])
 
 dataset_map = {
@@ -23,9 +36,9 @@ dataset_map = {
 
 dataset_class = dataset_map.get(dataset_name.lower())
 if dataset_class:
-    train_dataset = dataset_class(split='train', transform=transform, download=True)
-    val_dataset = dataset_class(split='val', transform=transform, download=True)
-    test_dataset = dataset_class(split='test', transform=transform, download=True)
+    train_dataset = dataset_class(split='train', transform=train_transform, download=True)
+    val_dataset = dataset_class(split='val', transform=val_transform, download=True)
+    test_dataset = dataset_class(split='test', transform=val_transform, download=True)
 
     print(f"Loaded {dataset_name} dataset.")
 
